@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración | Blue Fashion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --azul-oscuro: #003366; --azul-claro: #00509d; --blanco: #ffffff; }
+        body { font-family: 'Poppins', sans-serif; background: #f4f7f6; padding: 40px; }
+        .admin-container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: var(--azul-oscuro); text-align: center; }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        input, textarea { padding: 12px; border: 1px solid #ccc; border-radius: 5px; }
+        .btn-save { background: var(--azul-oscuro); color: white; border: none; padding: 15px; cursor: pointer; font-weight: bold; border-radius: 5px; transition: 0.3s; }
+        .btn-save:hover { background: var(--azul-claro); }
+        /* Estilo para el mensaje de respuesta */
+        #mensaje { text-align: center; padding: 10px; margin-bottom: 15px; border-radius: 5px; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <h2>Añadir Nueva Prenda</h2>
+    
+    <div id="mensaje"></div>
+    
+    <form id="form-producto">
+        <input type="text" id="nombre" placeholder="Nombre de la prenda" required>
+        <input type="number" id="precio" step="0.01" placeholder="Precio ($)" required>
+        
+        <label>Imagen de la prenda:</label>
+        <input type="file" id="imagen_archivo" accept="image/*" required>
+        
+        <textarea id="descripcion" rows="4" placeholder="Descripción breve..."></textarea>
+        <button type="submit" class="btn-save">Guardar en Inventario</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('form-producto').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const msgDiv = document.getElementById('mensaje');
+        const fileInput = document.getElementById('imagen_archivo');
+
+        // Validación de seguridad para el programador
+        if (!msgDiv) {
+            console.error("Error: No se encontró el elemento 'mensaje' en el HTML");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('nombre', document.getElementById('nombre').value);
+        formData.append('precio', document.getElementById('precio').value);
+        formData.append('descripcion', document.getElementById('descripcion').value);
+        formData.append('foto', fileInput.files[0]);
+
+        fetch('insertar_producto.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            msgDiv.style.display = 'block';
+            msgDiv.innerText = data.mensaje;
+            
+            if(data.status === 'ok') {
+                msgDiv.style.backgroundColor = '#d4edda';
+                msgDiv.style.color = '#155724';
+                document.getElementById('form-producto').reset();
+            } else {
+                msgDiv.style.backgroundColor = '#f8d7da';
+                msgDiv.style.color = '#721c24';
+            }
+        })
+        .catch(error => {
+            console.error("Error en la petición:", error);
+            msgDiv.style.display = 'block';
+            msgDiv.innerText = "Error de conexión con el servidor";
+            msgDiv.style.backgroundColor = '#fff3cd';
+        });
+    });
+</script>
+
+</body>
+</html>

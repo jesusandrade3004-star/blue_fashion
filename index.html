@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Fashion | Efectos Interactivos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COLORES --- */
+        :root {
+            --azul-oscuro: #003366; /* Color principal */
+            --azul-claro: #00509d;  /* Color secundario y acentos */
+            --blanco: #ffffff;
+            --gris-claro: #f4f7f6;
+            --whatsapp: #25d366;
+            --transicion: all 0.3s ease; /* Transición estándar para suavizar efectos */
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--blanco);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden; /* Evita barras de desplazamiento horizontales */
+        }
+
+        /* --- MENÚ DE NAVEGACIÓN --- */
+        header {
+            background: var(--azul-oscuro);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            color: var(--blanco);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        nav a {
+            color: var(--blanco);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 0.9rem;
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        /* Efecto de subrayado en el menú al pasar el cursor */
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: var(--blanco);
+            bottom: 0;
+            left: 0;
+            transition: var(--transicion);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* --- PUBLICIDAD HERO --- */
+        .hero {
+            background: linear-gradient(rgba(0, 51, 102, 0.7), rgba(0, 51, 102, 0.7)), 
+                        url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--blanco);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero h1 { font-size: 3rem; margin-bottom: 10px; }
+        .hero p { font-size: 1.2rem; margin-bottom: 20px; }
+
+        /* --- BOTONES CON EFECTO DE BRILLO AL PASAR EL CURSOR (HOVER) --- */
+        .btn-estilo {
+            position: relative;
+            overflow: hidden; /* Necesario para el efecto de brillo */
+            display: inline-block;
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transicion);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-estilo:hover {
+            transform: translateY(-3px); /* Pequeño salto hacia arriba */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* El efecto de brillo deslizable */
+        .btn-estilo::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-estilo:hover::after {
+            left: 100%;
+        }
+
+        /* Botón azul específico (usado en productos) */
+        .add-btn {
+            background: var(--azul-claro);
+            color: white;
+            border-radius: 5px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* --- BOTONES FLOTANTES DE REDES SOCIALES --- */
+        .social-float {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 2000;
+        }
+
+        .float-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: var(--transicion);
+        }
+
+        /* Colores de marca y efecto hover */
+        .fb { background: #1877F2; } .fb:hover { background: #145dbf; }
+        .ig { background: #E4405F; } .ig:hover { background: #b5334a; }
+        .tw { background: #000000; } .tw:hover { background: #333333; }
+        .wa { background: var(--whatsapp); } .wa:hover { background: #1eb356; }
+
+        .float-btn:hover {
+            transform: scale(1.1) rotate(10deg); /* Escala y rota ligeramente */
+        }
+
+        /* --- SECCIÓN DE PRODUCTOS --- */
+        .section-title {
+            text-align: center;
+            margin: 40px 0;
+            color: var(--azul-oscuro);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 0 5%;
+            perspective: 1000px; /* Necesario para el efecto 3D en tarjetas */
+        }
+
+        .product-card {
+            border: 1px solid #eee;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.1s ease, box-shadow 0.3s ease; /* Transición rápida para JS */
+            background: white;
+            border-radius: 5px;
+            /* Necesario para el efecto JS */
+            transform-style: preserve-3d;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 5px;
+            transition: var(--transicion);
+            /* Evita que la imagen interactúe con el puntero para que no interrumpa el efecto de la tarjeta */
+            pointer-events: none; 
+        }
+
+        .product-card h3 { margin: 15px 0 5px; font-size: 1.1rem; }
+        .product-card p { color: var(--azul-claro); font-weight: bold; }
+
+        /* --- SECCIÓN DE COMENTARIOS --- */
+        .testimonials { background: var(--gris-claro); padding: 50px 5%; margin-top: 50px; }
+        
+        .comment-box {
+            background: white;
+            padding: 20px;
+            border-left: 5px solid var(--azul-claro);
+            margin-bottom: 15px;
+            border-radius: 0 5px 5px 0;
+            transition: var(--transicion);
+        }
+
+        /* Pequeño efecto al pasar sobre el comentario */
+        .comment-box:hover {
+            transform: translateX(10px);
+            background: #fbfdff;
+        }
+
+        /* --- FORMULARIO DE CONTACTO --- */
+        .contact-container { padding: 50px 5%; max-width: 600px; margin: 0 auto; }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        
+        input, textarea {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: var(--transicion);
+        }
+
+        /* Resaltado azul al hacer clic en los campos */
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 5px rgba(0,80,157,0.3);
+        }
+
+        .submit-btn {
+            background: var(--azul-oscuro);
+            color: white;
+            border: none;
+            padding: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        /* --- PIE DE PÁGINA (FOOTER) --- */
+        footer {
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 40px 5%;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        /* --- MODAL DEL CARRITO --- */
+        #cart-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none; /* Oculto por defecto */
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .cart-content {
+            background: white;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">MY ESTHER</div>
+        <nav>
+            <a href="#productos">Productos</a>
+            <a href="#contacto">Contacto</a>
+            <a href="javascript:void(0)" onclick="toggleCart()">
+                <i class="fas fa-shopping-cart"></i> (<span id="cart-count">0</span>)
+            </a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>TU ELECCIÓN IDEAL</h1>
+        <p>Encuentra tu outfit perfecto para tu estilo diario.</p>
+        <a href="#productos" class="btn-estilo">Explorar Ahora</a>
+    </section>
+
+    <div class="social-float">
+        <a href="https://facebook.com" class="float-btn fb" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://instagram.com" class="float-btn ig" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://x.com" class="float-btn tw" target="_blank"><i class="fab fa-x-twitter"></i></a>
+        <a href="https://wa.me/521234567890" class="float-btn wa" target="_blank"><i class="fab fa-whatsapp"></i></a>
+    </div>
+
+    <h2 class="section-title" id="productos">Lo Más Vendido</h2>
+<div class="product-grid" id="contenedor-productos">
+    </div>
+    <section class="contact-container" id="contacto">
+        <h2 class="section-title">Contáctanos</h2>
+        <form action="mailto:tu-correo@negocio.com" method="post" enctype="text-plain">
+            <input type="text" name="nombre" placeholder="Nombre completo" required>
+            <input type="email" name="email" placeholder="Tu correo electrónico" required>
+            <textarea name="mensaje" rows="5" placeholder="Escribe tu mensaje aquí..." required></textarea>
+            <button type="submit" class="btn-estilo submit-btn">Enviar Mensaje</button>
+        </form>
+    </section>
+
+  <div id="cart-modal">
+    <div class="cart-content">
+        <h3><i class="fas fa-shopping-bag"></i> Tu Pedido</h3>
+        <ul id="cart-items" style="margin: 20px 0; list-style: none; max-height: 300px; overflow-y: auto;">
+            </ul>
+        <p style="font-size: 1.2rem; border-top: 2px solid var(--azul-oscuro); padding-top: 10px;">
+            <strong>Total: $<span id="cart-total">0</span></strong>
+        </p>
+        <button class="btn-estilo" onclick="finalizarPedido()" style="background-color: var(--whatsapp); font-weight: bold;">
+            <i class="fab fa-whatsapp"></i> Enviar pedido por WhatsApp
+        </button>
+        <button onclick="toggleCart()" style="margin-top: 15px; border: none; background: none; cursor: pointer; color: #666;">
+            Seguir comprando
+        </button>
+    </div>
+</div>
+
+    <footer>
+        <p><strong>MY ESTHER C.A.</strong></p>
+        <p><i class="fas fa-map-marker-alt"></i> Calle. Venezuela</p>
+        <p>Casigual el Cubo, Zulia, Venezuela</p>
+        <p><i class="fas fa-phone"></i> Tel: 412 9784131 | <i class="fas fa-envelope"></i> contacto@MYESTHER.com</p>
+        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">&copy; 2026 Todos los derechos reservados.</p>
+    </footer>
+    
+<script>
+ document.addEventListener('DOMContentLoaded', () => {
+    cargarProductos();
+});
+
+function cargarProductos() {
+    fetch('get_productos.php')
+        .then(response => response.json())
+        .then(data => {
+            const contenedor = document.getElementById('contenedor-productos');
+            // Limpiamos el contenedor por si acaso
+            contenedor.innerHTML = ""; 
+
+            if (data.length === 0) {
+                contenedor.innerHTML = "<p style='text-align:center; width:100%;'>No hay productos disponibles por ahora.</p>";
+                return;
+            }
+
+            data.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${prod.imagen_url}" alt="${prod.nombre}">
+                    <h3>${prod.nombre}</h3>
+                    <p>$${prod.precio}</p>
+                    <button class="btn-estilo add-btn" onclick="addToCart('${prod.nombre}', ${prod.precio})">
+                        Agregar al Carrito
+                    </button>
+                `;
+                contenedor.appendChild(card);
+                
+                // Aplicar el efecto 3D que ya tenías programado
+                aplicarEfecto3D(card);
+            });
+        })
+        .catch(error => console.error('Error cargando productos:', error));
+} 
+function aplicarEfecto3D(card) {
+    card.addEventListener('mousemove', (e) => {
+        const cardRect = card.getBoundingClientRect();
+        const x = e.clientX - cardRect.left;
+        const y = e.clientY - cardRect.top;
+        const centerX = cardRect.width / 2;
+        const centerY = cardRect.height / 2;
+        const rotateX = (centerY - y) / 15; 
+        const rotateY = (x - centerX) / 15;
+
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+        card.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+        card.style.transition = "transform 0.5s ease";
+    });
+}
+
+
+let cart = [];
+function addToCart(nombre, precio) {
+    cart.push({nombre, precio});
+    document.getElementById('cart-count').innerText = cart.length;
+    alert("Agregado: " + nombre);
+}
+
+function toggleCart() {
+    const modal = document.getElementById('cart-modal');
+    modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+}</script>
+<script>
+    let carrito = [];
+
+    document.addEventListener('DOMContentLoaded', cargarProductos);
+
+    function cargarProductos() {
+        fetch('get_productos.php')
+            .then(res => res.json())
+            .then(data => {
+                const contenedor = document.getElementById('contenedor-productos');
+                contenedor.innerHTML = "";
+                if (data.length === 0) {
+                    contenedor.innerHTML = "<p>No hay productos disponibles por ahora.</p>";
+                    return;
+                }
+                data.forEach(prod => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <img src="${prod.imagen_url}" alt="${prod.nombre}">
+                        <h3>${prod.nombre}</h3>
+                        <p>$${prod.precio}</p>
+                        <button class="btn-estilo" onclick="addToCart('${prod.nombre}', ${prod.precio})">
+                            <i class="fas fa-cart-plus"></i> Agregar
+                        </button>
+                    `;
+                    contenedor.appendChild(card);
+                    aplicarEfecto3D(card);
+                });
+            });
+    }
+
+    function addToCart(nombre, precio) {
+        carrito.push({nombre, precio});
+        document.getElementById('cart-count').innerText = carrito.length;
+        actualizarModal();
+        // Notificación visual rápida
+        const btn = event.target;
+        const textoOriginal = btn.innerHTML;
+        btn.innerHTML = "¡Añadido!";
+        setTimeout(() => btn.innerHTML = textoOriginal, 1000);
+    }
+
+    function actualizarModal() {
+        const lista = document.getElementById('cart-items');
+        let total = 0;
+        lista.innerHTML = "";
+        
+        carrito.forEach((item, index) => {
+            lista.innerHTML += `
+                <li style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                    <span>${item.nombre}</span>
+                    <span>$${item.precio} <i class="fas fa-trash" style="color:red; cursor:pointer; margin-left:10px;" onclick="removeFromCart(${index})"></i></span>
+                </li>`;
+            total += parseFloat(item.precio);
+        });
+        document.getElementById('cart-total').innerText = total.toFixed(2);
+    }
+
+    function removeFromCart(index) {
+        carrito.splice(index, 1);
+        document.getElementById('cart-count').innerText = carrito.length;
+        actualizarModal();
+    }
+
+    function toggleCart() {
+        const modal = document.getElementById('cart-modal');
+        modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    // FUNCIÓN PARA WHATSAPP
+    function finalizarPedido() {
+        if (carrito.length === 0) {
+            alert("El carrito está vacío.");
+            return;
+        }
+
+        const telefono = "584129784131"; // PON AQUÍ TU NÚMERO DE TELÉFONO (Formato internacional sin el +)
+        let mensaje = "¡Hola Blue Fashion! 👋 Deseo realizar el siguiente pedido:\n\n";
+        let total = 0;
+
+        carrito.forEach((item, i) => {
+            mensaje += `${i+1}. *${item.nombre}* - $${item.precio}\n`;
+            total += parseFloat(item.precio);
+        });
+
+        mensaje += `\n*Total a pagar: $${total.toFixed(2)}*`;
+        mensaje += `\n\n¿Me indican los métodos de pago?`;
+
+        // Codificar el mensaje para la URL
+        const url = `https://api.whatsapp.com/send?phone=${telefono}&text=${encodeURIComponent(mensaje)}`;
+        
+        // Abrir en una nueva pestaña
+        window.open(url, '_blank');
+    }
+
+    function aplicarEfecto3D(card) {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) - rect.width/2;
+            const y = (e.clientY - rect.top) - rect.height/2;
+            card.style.transform = `rotateX(${-y/15}deg) rotateY(${x/15}deg)`;
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = `rotateX(0deg) rotateY(0deg)`;
+        });
+    }
+</script>
+</body>
+</html>
