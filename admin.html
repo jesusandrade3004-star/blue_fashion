@@ -1,88 +1,177 @@
 <!DOCTYPE html>
 <html lang="es">
-<!DOCTYPE html>
-<html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Panel de Administración | Blue Fashion</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
-        :root { --azul-oscuro: #003366; --azul-claro: #00509d; --blanco: #ffffff; }
+        :root { --azul-oscuro: #003366; --azul-claro: #00509d; }
         body { font-family: 'Poppins', sans-serif; background: #f4f7f6; padding: 40px; }
         .admin-container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { color: var(--azul-oscuro); text-align: center; }
+        h2 { color: var(--azul-oscuro); text-align: center; margin-bottom: 20px; }
         form { display: flex; flex-direction: column; gap: 15px; }
         input, textarea { padding: 12px; border: 1px solid #ccc; border-radius: 5px; }
-        .btn-save { background: var(--azul-oscuro); color: white; border: none; padding: 15px; cursor: pointer; font-weight: bold; border-radius: 5px; transition: 0.3s; }
-        .btn-save:hover { background: var(--azul-claro); }
-        /* Estilo para el mensaje de respuesta */
+        .btn-save { background: var(--azul-oscuro); color: white; border: none; padding: 15px; cursor: pointer; font-weight: bold; border-radius: 5px; }
         #mensaje { text-align: center; padding: 10px; margin-bottom: 15px; border-radius: 5px; display: none; font-weight: bold; }
     </style>
 </head>
 <body>
+    <div class="admin-container">
+        <h2>Añadir Nueva Prenda</h2>
+        <div id="mensaje"></div>
+        <form id="form-producto">
+            <input type="text" id="nombre" placeholder="Nombre de la prenda" required>
+            <input type="number" id="precio" step="0.01" placeholder="Precio ($)" required>
+            <label>Imagen de la prenda:</label>
+            <input type="file" id="imagen_archivo" accept="image/*" required>
+            <textarea id="descripcion" rows="4" placeholder="Descripción breve..."></textarea>
+            <button type="submit" class="btn-save">Guardar en Inventario</button>
+        </form>
+        <br>
+        <a href="index.html" style="text-decoration: none; color: #666;">← Volver a la tienda</a>
+    </div>
 
-<div class="admin-container">
-    <h2>Añadir Nueva Prenda</h2>
-    
-    <div id="mensaje"></div>
-    
-    <form id="form-producto">
-        <input type="text" id="nombre" placeholder="Nombre de la prenda" required>
-        <input type="number" id="precio" step="0.01" placeholder="Precio ($)" required>
-        
-        <label>Imagen de la prenda:</label>
-        <input type="file" id="imagen_archivo" accept="image/*" required>
-        
-        <textarea id="descripcion" rows="4" placeholder="Descripción breve..."></textarea>
-        <button type="submit" class="btn-save">Guardar en Inventario</button>
-    </form>
+    <div class="admin-container" style="margin-top: 40px; max-width: 800px;">
+    <h2>Pedidos Recibidos</h2>
+    <div id="lista-pedidos" style="margin-top: 20px;">
+        <p style="text-align: center; color: #666;">Cargando pedidos...</p>
+    </div>
+    <div class="admin-container" style="margin-top: 40px; max-width: 800px; border-left: 5px solid #25d366;">
+    <h2 style="color: #1c7430;">Ventas Realizadas (Historial)</h2>
+    <div id="lista-ventas" style="margin-top: 20px;">
+        <p style="text-align: center; color: #666;">Cargando historial de ventas...</p>
+    </div>
+    </div>
+
+
 </div>
 
 <script>
-    document.getElementById('form-producto').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const msgDiv = document.getElementById('mensaje');
-        const fileInput = document.getElementById('imagen_archivo');
 
-        // Validación de seguridad para el programador
-        if (!msgDiv) {
-            console.error("Error: No se encontró el elemento 'mensaje' en el HTML");
-            return;
-        }
+   document.addEventListener('DOMContentLoaded', function() {
+    cargarPedidos();
+    cargarVentas(); // Cargar también las ventas al iniciar
+});
 
-        const formData = new FormData();
-        formData.append('nombre', document.getElementById('nombre').value);
-        formData.append('precio', document.getElementById('precio').value);
-        formData.append('descripcion', document.getElementById('descripcion').value);
-        formData.append('foto', fileInput.files[0]);
-
-        fetch('insertar_producto.php', {
-            method: 'POST',
-            body: formData
-        })
+function cargarPedidos() {
+    const contenedorPedidos = document.getElementById('lista-pedidos');
+    
+    fetch('get_pedidos.php')
         .then(res => res.json())
-        .then(data => {
-            msgDiv.style.display = 'block';
-            msgDiv.innerText = data.mensaje;
+        .then(pedidos => {
+            contenedorPedidos.innerHTML = "";
             
-            if(data.status === 'ok') {
-                msgDiv.style.backgroundColor = '#d4edda';
-                msgDiv.style.color = '#155724';
-                document.getElementById('form-producto').reset();
-            } else {
-                msgDiv.style.backgroundColor = '#f8d7da';
-                msgDiv.style.color = '#721c24';
+            if (pedidos.length === 0) {
+                contenedorPedidos.innerHTML = "<p style='text-align:center; color:#666;'>No hay pedidos pendientes por procesar.</p>";
+                return;
             }
+            
+            pedidos.forEach(pedido => {
+                const pedidoDiv = document.createElement('div');
+                pedidoDiv.style.border = "1px solid #ddd";
+                pedidoDiv.style.borderRadius = "5px";
+                pedidoDiv.style.padding = "15px";
+                pedidoDiv.style.marginBottom = "15px";
+                pedidoDiv.style.background = "#fff";
+                
+                let productosHTML = "<ul style='padding-left: 20px; color: #555;'>";
+                pedido.productos.forEach(prod => {
+                    productosHTML += `<li>${prod.nombre} - <strong>$${prod.precio}</strong></li>`;
+                });
+                productosHTML += "</ul>";
+                
+                pedidoDiv.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding-bottom:8px; margin-bottom:8px;">
+                        <span style="font-weight:bold; color: var(--azul-oscuro);">Pedido N° #${pedido.id}</span>
+                        <span style="font-size:0.85rem; color:#888;">${pedido.fecha}</span>
+                    </div>
+                    <div>
+                        <strong>Artículos:</strong>
+                        ${productosHTML}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; border-top:1px solid #f5f5f5; padding-top:10px;">
+                        <div>
+                            <strong>Total: <span style="color: var(--azul-claro); font-size:1.1rem;">$${pedido.total}</span></strong>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <button onclick="responderPedido(${pedido.id}, 'aceptar')" style="background:#28a745; color:white; border:none; padding:8px 15px; border-radius:4px; font-weight:bold; cursor:pointer;">Aceptar</button>
+                            <button onclick="responderPedido(${pedido.id}, 'rechazar')" style="background:#dc3545; color:white; border:none; padding:8px 15px; border-radius:4px; font-weight:bold; cursor:pointer;">Rechazar</button>
+                        </div>
+                    </div>
+                `;
+                contenedorPedidos.appendChild(pedidoDiv);
+            });
         })
-        .catch(error => {
-            console.error("Error en la petición:", error);
-            msgDiv.style.display = 'block';
-            msgDiv.innerText = "Error de conexión con el servidor";
-            msgDiv.style.backgroundColor = '#fff3cd';
-        });
-    });
-</script>
+        .catch(error => { console.error(error); });
+}
 
+// Nueva Función para Enviar la Decisión a PHP
+function responderPedido(id, accion) {
+    if(!confirm(`¿Estás seguro que deseas ${accion} el pedido #${id}?`)) return;
+
+    fetch('procesar_pedido.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pedido_id: id, accion: accion })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje);
+        if(data.status === 'ok') {
+            // Refrescamos ambas listas para actualizar los paneles visuales
+            cargarPedidos();
+            cargarVentas();
+        }
+    })
+    .catch(error => { console.error("Error al procesar:", error); });
+}
+
+// Nueva Función para Renderizar el Panel Inferior de Ventas
+function cargarVentas() {
+    const contenedorVentas = document.getElementById('lista-ventas');
+    
+    fetch('get_ventas.php')
+        .then(res => res.json())
+        .then(ventas => {
+            contenedorVentas.innerHTML = "";
+            
+            if (ventas.length === 0) {
+                contenedorVentas.innerHTML = "<p style='text-align:center; color:#666;'>No se han registrado ventas concretadas aún.</p>";
+                return;
+            }
+            
+            ventas.forEach(venta => {
+                const ventaDiv = document.createElement('div');
+                ventaDiv.style.border = "1px solid #c3e6cb";
+                ventaDiv.style.borderRadius = "5px";
+                ventaDiv.style.padding = "15px";
+                ventaDiv.style.marginBottom = "15px";
+                ventaDiv.style.background = "#f4faf5";
+                
+                let productosHTML = "<ul style='padding-left: 20px; color: #555;'>";
+                venta.productos.forEach(prod => {
+                    productosHTML += `<li>${prod.nombre} - <strong>$${prod.precio}</strong></li>`;
+                });
+                productosHTML += "</ul>";
+                
+                ventaDiv.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #c3e6cb; padding-bottom:8px; margin-bottom:8px;">
+                        <span style="font-weight:bold; color: #155724;">Venta # ${venta.id} <span style="font-size:0.8rem; font-weight:normal; color:#666;">(De Pedido #${venta.pedido_origen})</span></span>
+                        <span style="font-size:0.85rem; color:#666;">${venta.fecha}</span>
+                    </div>
+                    <div>
+                        <strong>Artículos Vendidos:</strong>
+                        ${productosHTML}
+                    </div>
+                    <div style="text-align:right; margin-top:10px; font-size:1.1rem;">
+                        <strong>Monto Cobrado: <span style="color: #28a745;">$${venta.total}</span></strong>
+                    </div>
+                `;
+                contenedorVentas.appendChild(ventaDiv);
+            });
+        })
+        .catch(error => { console.error(error); });
+}
+</script>
 </body>
 </html>

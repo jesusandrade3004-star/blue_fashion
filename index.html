@@ -497,32 +497,63 @@ function toggleCart() {
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
     }
 
-    // FUNCIÓN PARA WHATSAPP
     function finalizarPedido() {
-        if (carrito.length === 0) {
-            alert("El carrito está vacío.");
-            return;
-        }
-
-        const telefono = "584129784131"; // PON AQUÍ TU NÚMERO DE TELÉFONO (Formato internacional sin el +)
-        let mensaje = "¡Hola Blue Fashion! 👋 Deseo realizar el siguiente pedido:\n\n";
-        let total = 0;
-
-        carrito.forEach((item, i) => {
-            mensaje += `${i+1}. *${item.nombre}* - $${item.precio}\n`;
-            total += parseFloat(item.precio);
-        });
-
-        mensaje += `\n*Total a pagar: $${total.toFixed(2)}*`;
-        mensaje += `\n\n¿Me indican los métodos de pago?`;
-
-        // Codificar el mensaje para la URL
-        const url = `https://api.whatsapp.com/send?phone=${telefono}&text=${encodeURIComponent(mensaje)}`;
-        
-        // Abrir en una nueva pestaña
-        window.open(url, '_blank');
+    if (carrito.length === 0) {
+        alert("El carrito está vacío.");
+        return;
     }
 
+    // Calculamos el total primero
+    let total = 0;
+    carrito.forEach(item => total += parseFloat(item.precio));
+
+    // Preparamos los datos que enviaremos a PHP
+    const datosPedido = {
+        total: total.toFixed(2),
+        carrito: carrito
+    };
+
+    // Enviamos el pedido a la Base de Datos mediante Fetch
+    fetch('guardar_pedido.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(datosPedido)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'ok') {
+            alert("¡Pedido registrado en el sistema con éxito! Procediendo a enviar por WhatsApp...");
+            
+            // Si la BD se guardó con éxito, disparamos el flujo de WhatsApp que ya tenías
+            const telefono = "584129784131"; 
+            let mensaje = `¡Hola Blue Fashion! 👋 Deseo realizar el siguiente pedido (Pedido N°: ${data.pedido_id}):\n\n`;
+
+            carrito.forEach((item, i) => {
+                mensaje += `${i+1}. *${item.nombre}* - $${item.precio}\n`;
+            });
+
+            mensaje += `\n*Total a pagar: $${total.toFixed(2)}*`;
+            mensaje += `\n\n¿Me indican los métodos de pago?`;
+
+            const url = `https://api.whatsapp.com/send?phone=${telefono}&text=${encodeURIComponent(mensaje)}`;
+            
+            // Limpiamos el carrito local ya que el pedido finalizó con éxito
+            carrito = [];
+            document.getElementById('cart-count').innerText = 0;
+            toggleCart();
+
+            window.open(url, '_blank');
+        } else {
+            alert("Hubo un problema al procesar tu pedido en el servidor: " + data.mensaje);
+        }
+    })
+    .catch(error => {
+        console.error("Error al enviar el pedido:", error);
+        alert("Error de conexión. No se pudo guardar el pedido.");
+    });
+}
     function aplicarEfecto3D(card) {
         card.addEventListener('mousemove', (e) => {
             const rect = card.getBoundingClientRect();
